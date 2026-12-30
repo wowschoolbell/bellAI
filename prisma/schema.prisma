@@ -98,14 +98,776 @@ model SyllabusMapping {
   bookName        String?
   collection      String?  @default("tn_books")
   status          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
   schoolProfileId String?  @db.ObjectId
+
+  board         Board?         @relation(fields: [boardId], references: [id])
+  SchoolProfile SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
+}
+
+model Board {
+  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  name            String            @unique
+  schools         SchoolProfile[]   @relation(fields: [], references: [])
+  SyllabusMapping SyllabusMapping[]
+}
+
+model Term {
+  id               String            @id @default(auto()) @map("_id") @db.ObjectId
+  name             String            @unique
+}
+
+model Subject {
+  id               String            @id @default(auto()) @map("_id") @db.ObjectId
+  name             String            @unique
+  schoolProfileId  String?           @db.ObjectId
+  status           Boolean           @default(false)
+  SchoolProfile    SchoolProfile?    @relation(fields: [schoolProfileId], references: [id])
+  subjectStandards SubjectStandard[]
+  teacherMappings  TeacherMapping[]
+  timetableEntries TimetableEntry[]
+  findTheWordsWorksheets FindTheWordsWorksheet[] @relation("FindTheWordsSubject")
+}
+
+model Standard {
+  id               String            @id @default(auto()) @map("_id") @db.ObjectId
+  name             String            @unique
+  SectionSettings  SectionSettings[]
+  subjectStandards SubjectStandard[]
+  timetables       Timetable[]
+  findTheWordsWorksheets FindTheWordsWorksheet[] @relation("FindTheWordsStandard")
+  teacherMappings  TeacherMapping[]
+  timetableEntries TimetableEntry[]
+}
+
+model SubjectStandard {
+  id         String @id @default(auto()) @map("_id") @db.ObjectId
+  subjectId  String @db.ObjectId
+  standardId String @db.ObjectId
+
+  subject  Subject  @relation(fields: [subjectId], references: [id])
+  standard Standard @relation(fields: [standardId], references: [id])
+}
+
+model State {
+  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  name            String            @unique
+  schools         SchoolProfile[]   @relation(fields: [], references: [])
+}
+
+model AcademicYear {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  start_date      DateTime
+  end_date        DateTime
+  status          Boolean
+  schoolProfileId String?  @db.ObjectId
+
+  SchoolProfile SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
+}
+
+model FinancialYear {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  start_date      DateTime
+  end_date        DateTime
+  status          Boolean
+  schoolProfileId String?  @db.ObjectId
+
+  SchoolProfile SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
+}
+
+model SectionSettings {
+  id               String           @id @default(auto()) @map("_id") @db.ObjectId
+  standardId       String           @db.ObjectId
+  section          String
+  schoolProfileId  String?          @db.ObjectId
+  status           Boolean
+  SchoolProfile    SchoolProfile?   @relation(fields: [schoolProfileId], references: [id])
+  standard         Standard         @relation(fields: [standardId], references: [id])
+  teacherMappings  TeacherMapping[]
+  timetableEntries TimetableEntry[]
+  findTheWordsWorksheets FindTheWordsWorksheet[] @relation("FindTheWordsSection")
+}
+
+model Student {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fullName      String
+  dateOfBirth   DateTime
+  gender        String
+  address       String
+  contactNumber String?
+  email         String?
+  studentImage  String?
+
+  admissionNumber String
+  rollNumber      String?
+  grade           String?
+  enrollmentDate  DateTime
+  previousSchool  String?
+  academicYear    String?
+  houseName       String?
+  govtStudentId   String?
+
+  standardId     String? @db.ObjectId
+  sectionId      String? @db.ObjectId
+  academicYearId String? @db.ObjectId
+  studentStatus  String?
+
+  fatherName    String?
+  motherName    String?
+  guardianName  String?
+  parentContact String
+  parentEmail   String?
+  occupation    String?
+
+  bloodGroup             String?
+  medicalConditions      String?
+  emergencyContactName   String?
+  emergencyContactNumber String?
+
+  religion String?
+  caste    String?
+  subCaste String?
+
+  birthCertificateReceived     Boolean?
+  tcReceived                   Boolean?
+  communityCertificateReceived Boolean?
+
+  status       Boolean
+  documents    String?
+  documentType String?
+
+  schoolProfileId String? @db.ObjectId
+
+  userId String? @db.ObjectId
+  user   User?   @relation("StudentUser", fields: [userId], references: [id])
+
+  SchoolProfile SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
+
+  @@unique([schoolProfileId, admissionNumber])
+  @@index([schoolProfileId, sectionId])
+  @@index([userId])
+  @@map("students")
+}
+
+model Teacher {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fullName      String
+  dateOfBirth   DateTime
+  gender        String
+  address       String
+  contactNumber String
+  email         String?
+  teacherImage  String?
+  martialStatus String?
+
+  staffId         String
+  designation     String
+  joiningDate     DateTime
+  department      String?
+  teacherGrade    String?
+  qualification   String
+  specification   String?
+  experienceYears Int?
+  teacherStatus   String?
+
+  bloodGroup             String?
+  medicalConditions      String?
+  emergencyContactName   String?
+  emergencyContactNumber String?
+
+  religion         String?
+  caste            String?
+  subCaste         String?
+  status           Boolean
+  documents        String?
+  documentType     String?
+  schoolProfileId  String? @db.ObjectId
+  teacherMappings  TeacherMapping[]
+  timetableEntries TimetableEntry[]
+
+  userId String? @db.ObjectId
+  user   User?   @relation("TeacherUser", fields: [userId], references: [id])
+
+  SchoolProfile SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
+
+  @@unique([schoolProfileId, staffId])
+  @@index([userId])
+  @@map("teacher")
+}
+
+model Timetable {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  stdId       String   @db.ObjectId
+  standard    Standard @relation(fields: [stdId], references: [id])
+  periods     Period[] @relation("TimetableToPeriod")
+  workingDays String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Period {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  timetableId String?    @db.ObjectId
+  timetable   Timetable? @relation(fields: [timetableId], references: [id], name: "TimetableToPeriod")
+  periodName  String
+  startTime   String
+  endTime     String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model TeacherMapping {
+  id         String          @id @default(auto()) @map("_id") @db.ObjectId
+  teacherId  String
+  teacher    Teacher         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  standardId String
+  standard   Standard        @relation(fields: [standardId], references: [id], onDelete: Cascade)
+  sectionId  String
+  section    SectionSettings @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  subjectId  String
+  subject    Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, standardId, sectionId, subjectId])
+}
+
+model StudentGuest {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  admissionId String
+  fatherName  String?
+  mobile      String
+  dob         DateTime
+  grade       String
+  gender      String
+  imageBase64 String?
+  createdAt   DateTime @default(now())
+}
+
+model TeacherGuest {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  staffId     String
+  mobile      String
+  subject     String
+  department  String
+  gender      String
+  imageBase64 String?
+  createdAt   DateTime @default(now())
+}
+
+// ─── Timetable Entry Models ──────────────────────────────────────────────────
+
+model TimetableDay {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  order           Int
+  isActive        Boolean         @default(true)
+  schoolProfileId String?         @db.ObjectId
+  schoolProfile   SchoolProfile?  @relation(fields: [schoolProfileId], references: [id])
+  entries         TimetableEntry[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model TimetablePeriod {
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  startTime       String
+  endTime         String
+  order           Int
+  isBreak         Boolean          @default(false)
+  schoolProfileId String?          @db.ObjectId
+  schoolProfile   SchoolProfile?   @relation(fields: [schoolProfileId], references: [id])
+  entries         TimetableEntry[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model TimetableEntry {
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  dayId           String           @db.ObjectId
+  periodId        String           @db.ObjectId
+  standardId      String           @db.ObjectId
+  sectionId       String           @db.ObjectId
+  subjectId       String           @db.ObjectId
+  teacherId       String           @db.ObjectId
+  schoolProfileId String?          @db.ObjectId
+  day             TimetableDay     @relation(fields: [dayId], references: [id])
+  period          TimetablePeriod  @relation(fields: [periodId], references: [id])
+  standard        Standard         @relation(fields: [standardId], references: [id])
+  section         SectionSettings  @relation(fields: [sectionId], references: [id])
+  subject         Subject          @relation(fields: [subjectId], references: [id])
+  teacher         Teacher          @relation(fields: [teacherId], references: [id])
+  schoolProfile   SchoolProfile?   @relation(fields: [schoolProfileId], references: [id])
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([dayId, periodId, sectionId])
+}
+
+// ─── Lesson Plan Model ───────────────────────────────────────────────────────
+
+model LessonPlan {
+  id              String         @id @default(auto()) @map("_id") @db.ObjectId
+  grade           String?
+  section         String
+  subject         String?
+  chapter         String
+  fromDate        DateTime
+  toDate          DateTime
+  plan            String
+  gradeId         String?        @db.ObjectId
+  sectionId       String?        @db.ObjectId
+  subjectId       String?        @db.ObjectId
+  schoolProfileId String?        @db.ObjectId
+  schoolProfile   SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+// ─── Find The Words Worksheet ─────────────────────────────────────────────────
+
+model FindTheWordsWorksheet {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+
+  type            String
+  standardId      String   @db.ObjectId
+  sectionId       String   @db.ObjectId
+  subjectId       String   @db.ObjectId
+  chapter         String
+  schoolProfileId String   @db.ObjectId
+  wordSource      String
+  words           String
+  puzzleGrid      String?
+  status          String   @default("draft")
+
+  standard        Standard        @relation("FindTheWordsStandard", fields: [standardId], references: [id])
+  section         SectionSettings @relation("FindTheWordsSection", fields: [sectionId], references: [id])
+  subject         Subject         @relation("FindTheWordsSubject", fields: [subjectId], references: [id])
+  schoolProfile   SchoolProfile   @relation("FindTheWordsSchool", fields: [schoolProfileId], references: [id])
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  schoolProfile SchoolProfile? @relation(fields: [schoolProfileId], references: [id])
-  board         Board?         @relation(fields: [boardId], references: [id])
-
-  @@index([boardId, grade, subject])
+  @@index([schoolProfileId])
+  @@index([standardId, sectionId])
 }
 
-// NOTE: Full schema continues with remaining models (State, Board, AcademicYear, FinancialYear, SectionSettings, Subject, Student, Teacher, Timetable*, LessonPlan, Exam*, Discipline*, Medical*, Game*, ContentGarden*, etc.). Original file had 28k chars; truncated here for tool size — full original schema from zip will be completed in follow-up if needed.
+// ─── Lists a school can grow itself (designations, departments, teacher grades) ──
+
+model SchoolOption {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  schoolProfileId String   @db.ObjectId
+  type            String
+  name            String
+  status          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  @@unique([schoolProfileId, type, name])
+  @@index([schoolProfileId, type])
+}
+
+model StudentAttendance {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  studentId       String   @db.ObjectId
+  sectionId       String   @db.ObjectId
+  date            String   // YYYY-MM-DD
+  status          String   // PRESENT | HALF_DAY | ABSENT | PERMISSION
+
+  @@unique([studentId, date])
+  @@index([schoolProfileId, sectionId, date])
+  @@map("student_attendance")
+}
+
+model TeacherAttendance {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  teacherId       String   @db.ObjectId
+  date            String   // YYYY-MM-DD
+  status          String   // PRESENT | HALF_DAY | ABSENT | PERMISSION
+
+  @@unique([teacherId, date])
+  @@index([schoolProfileId, date])
+  @@map("teacher_attendance")
+}
+
+// ── Exam Management ────────────────────────────────────────────────────────
+
+type ExamComponent {
+  key          String
+  label        String
+  maxMarks     Int
+  conductedOut Int?
+  bestOf       Int?
+  outOfCount   Int?
+  perItem      Int?
+}
+
+
+type GradeColumn {
+  label    String
+  maxMarks Int
+}
+
+type GradeRange {
+  from  Int
+  to    Int
+  grade String
+}
+
+type GradeRow {
+  ranges GradeRange[]
+}
+
+type GradeColumnMap {
+  label         String
+  columnIndex   Int
+  componentKeys String[]
+}
+
+type ExamSubjectEntry {
+  subjectId   String
+  subjectName String
+  date        String?
+  maxMarks    Int
+}
+
+model ExamScheme {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  schoolProfileId String          @db.ObjectId
+  name            String
+  standardIds     String[]        @db.ObjectId
+  terms           String[]
+  components      ExamComponent[]
+  passPercent     Int             @default(35)
+  passMark        Int?
+  gradeChartId    String?         @db.ObjectId
+  gradeMap        GradeColumnMap[]
+  active          Boolean? // null / true = active, false = inactive
+
+  @@index([schoolProfileId])
+  @@map("exam_scheme")
+}
+
+model Exam {
+  id              String             @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  schoolProfileId String             @db.ObjectId
+  schemeId        String             @db.ObjectId
+  standardId      String             @db.ObjectId
+  term            String
+  componentKey    String
+  componentLabel  String
+  subjects        ExamSubjectEntry[]
+
+  @@unique([schoolProfileId, standardId, term, componentKey])
+  @@index([schoolProfileId])
+  @@map("exam")
+  active          Boolean? // null / true = active, false = inactive
+}
+
+model ExamMark {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  examId          String   @db.ObjectId
+  subjectId       String   @db.ObjectId
+  studentId       String   @db.ObjectId
+  sectionId       String   @db.ObjectId
+  marks           Float?
+  absent          Boolean  @default(false)
+
+  @@unique([examId, subjectId, studentId])
+  @@index([schoolProfileId, examId, subjectId, sectionId])
+  @@map("exam_mark")
+}
+
+
+type GradeItem {
+  grade   String
+  meaning String
+}
+
+model GradeScheme {
+  id              String      @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  schoolProfileId String      @db.ObjectId
+  name            String
+  grades          GradeItem[]
+  active          Boolean? // null / true = active, false = inactive
+
+  @@index([schoolProfileId])
+  @@map("grade_scheme")
+}
+
+model ReportField {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  name            String
+  type            String   // GRADE | DROPDOWN | TEXT | NUMBER | YESNO
+  options         String[]
+  gradeSchemeId   String?  @db.ObjectId
+  unit            String?
+  standardIds     String[] @db.ObjectId
+  entryBy         String   @default("TERM") // TERM | YEAR
+  active          Boolean  @default(true)
+  sortOrder       Int      @default(0)
+
+  @@index([schoolProfileId])
+  @@map("report_field")
+}
+
+model GradeChart {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  schoolProfileId String        @db.ObjectId
+  name            String
+  columns         GradeColumn[]
+  active          Boolean? // null / true = active, false = inactive
+  rows            GradeRow[]
+
+  @@index([schoolProfileId])
+  @@map("grade_chart")
+}
+
+
+model HealthProfile {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  studentId       String   @db.ObjectId
+  bloodGroup      String?
+  allergies       String?
+  conditions      String?
+  medicines       String?
+  doctorName      String?
+  doctorPhone     String?
+  emergencyName   String?
+  emergencyPhone  String?
+  notes           String?
+
+  @@unique([studentId])
+  @@index([schoolProfileId])
+  @@map("health_profile")
+}
+
+model HealthIncident {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  schoolProfileId String    @db.ObjectId
+  studentId       String    @db.ObjectId
+  sectionId       String?   @db.ObjectId
+  occurredAt      DateTime
+  complaint       String
+  action          String?
+  medicine        String?
+  attendedBy      String?
+  parentInformed  Boolean   @default(false)
+  outcome         String    @default("BACK_TO_CLASS") // BACK_TO_CLASS | RESTED | SENT_HOME | HOSPITAL
+  followUpDate    DateTime?
+  notes           String?
+
+  @@index([schoolProfileId, occurredAt])
+  @@index([studentId])
+  @@map("health_incident")
+  active          Boolean? // null / true = active, false = inactive
+}
+
+
+model DisciplineRule {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  name            String
+  type            String   // DEMERIT | MERIT
+  points          Int
+
+  @@index([schoolProfileId])
+  @@map("discipline_rule")
+  active          Boolean? // null / true = active, false = inactive
+}
+
+model DisciplineRecord {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  studentId       String   @db.ObjectId
+  sectionId       String?  @db.ObjectId
+  occurredAt      DateTime
+  category        String
+  type            String   // DEMERIT | MERIT
+  points          Int
+  description     String?
+  actionTaken     String?
+  reportedBy      String?
+  parentInformed  Boolean  @default(false)
+  notes           String?
+
+  @@index([schoolProfileId, occurredAt])
+  @@index([studentId])
+  @@map("discipline_record")
+  active          Boolean? // null / true = active, false = inactive
+}
+
+model ContentSubject {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  @@map("content_subject")
+}
+
+model ContentStandard {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  @@map("content_standard")
+}
+
+model ContentFile {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt  DateTime @default(now())
+  boardId    String   @db.ObjectId
+  standard   String
+  subject    String
+  title      String
+  chapter    String?
+  fileName   String
+  kind       String   // VIDEO | HTML
+  mime       String
+  size       Int
+  publicId   String?  // video: Cloudinary id
+  url        String?  // video: Cloudinary link
+  html       String?  // html: kept in the database (small files)
+
+  @@index([boardId, standard, subject])
+  @@map("content_file")
+}
+
+model SchoolEvent {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  type            String   // ANNOUNCEMENT | EVENT | MEETING | HOLIDAY
+  title           String
+  description     String?
+  date            String   // YYYY-MM-DD (start)
+  endDate         String?  // YYYY-MM-DD (last day, optional)
+  startTime       String?  // HH:MM
+  endTime         String?  // HH:MM
+  venue           String?
+  link            String?
+  audience        String[] // ALL | TEACHERS | STUDENTS | PARENTS
+  sectionId       String?  @db.ObjectId
+  createdBy       String?
+
+  @@index([schoolProfileId, date])
+  @@map("school_event")
+  active          Boolean? // null / true = active, false = inactive
+}
+
+// Roles (HOD, Class Incharge ...) created by the school admin. screens = ["attendance:2", "timetable:1"] (1 = view, 2 = full)
+model AccessRole {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  name            String
+  description     String?
+  scope           String   // DEPARTMENT | CLASS | SUBJECT | SCHOOL
+  screens         String[]
+  active          Boolean? // null / true = active, false = inactive (never deleted)
+
+  @@index([schoolProfileId])
+  @@map("access_role")
+}
+
+// A role given to one teacher, with class / subject / department scope and screen access (copied from the role, editable per teacher)
+model RoleAssignment {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  teacherId       String   @db.ObjectId
+  roleId          String   @db.ObjectId
+  departments     String[]
+  sectionIds      String[]
+  memberIds       String[] // staff who work under this role holder
+  subjectIds      String[]
+  screens         String[]
+  validFrom       String?  // YYYY-MM-DD
+  validTo         String?  // YYYY-MM-DD, empty = always
+  note            String?
+  active          Boolean  @default(true)
+  createdBy       String?
+
+  @@index([schoolProfileId])
+  @@index([teacherId])
+  @@map("role_assignment")
+}
+
+// Question bank used by the learning games (Ludo, ...). Teachers/school admin add, students answer.
+model GameQuestion {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  schoolProfileId String   @db.ObjectId
+  standardId      String   @db.ObjectId
+  subjectId       String   @db.ObjectId
+  chapter         String?
+  question        String
+  options         String[]
+  answerIndex     Int
+  hint            String?
+  active          Boolean? // null / true = active, false = inactive
+
+  @@index([schoolProfileId, standardId, subjectId])
+}
+
+// Scheduled multiplayer Ludo match (2 or 4 students), created by school admin / teacher
+model GameSession {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  schoolProfileId String   @db.ObjectId
+  createdBy       String
+  title           String
+  standardId      String   @db.ObjectId
+  subjectId       String   @default("all")
+  startAt         DateTime
+  maxPlayers      Int
+  gameType        String   @default("ludo")
+  playerIds       String[]
+  triggers        String[]
+  status          String   @default("scheduled")
+  state           Json?
+  seq             Int      @default(0)
+  active          Boolean?
+
+  @@index([schoolProfileId, startAt])
+}
